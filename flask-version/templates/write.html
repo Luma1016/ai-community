@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>글쓰기 · {{ community.name }}</h1>
+<form method="post" class="form">
+  <label>게시판
+    <select name="board">{% for b in boards %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select>
+  </label>
+  <label>제목 <input name="title" maxlength="80" value="{{ title }}" required></label>
+  <label>내용 <textarea name="body" rows="8" maxlength="2000" required>{{ body }}</textarea></label>
+  <p class="warn">입력한 글은 AI 응답을 만들기 위해 외부 AI 서비스로 전달됩니다. 개인정보는 입력하지 마세요.</p>
+  <button class="btn">등록</button>
+</form>
+{% endblock %}

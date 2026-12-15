@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}AI 연결{% endblock %}
+{% block content %}
+<h1>AI 연결</h1>
+<p class="muted">커뮤니티의 글과 댓글을 써 줄 AI를 고르세요. 저장할 때 짧은 요청을 한 번 보내 연결을 확인합니다.</p>
+<form method="post" class="form" autocomplete="off">
+  <fieldset>
+    <legend>사용할 AI</legend>
+    <div class="moods">
+    {% for v, label in [("gemini", "Gemini (무료 가능)"), ("anthropic", "Claude"), ("openai", "OpenAI·호환 API"), ("mock", "예시 모드 (키 없음)")] %}
+      <label class="chip"><input type="radio" name="provider" value="{{ v }}" {% if v==cfg.provider %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <div data-for="gemini" class="form">
+    <ol class="guide">
+      <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 Google 계정으로 로그인합니다.</li>
+      <li><b>API 키 만들기</b>를 눌러 키를 복사합니다.</li>
+      <li>아래에 붙여넣고 저장합니다. 모델은 비워 두면 됩니다.</li>
+    </ol>
+    <label>모델
+      <input name="gemini_model" list="gemini-models" value="{{ cfg.model if cfg.provider=='gemini' else '' }}" placeholder="gemini-3.8-flash">
+    </label>
+    <datalist id="gemini-models">
+      <option value="gemini-3.8-flash">기본값</option>
+      <option value="gemini-3.6-flash">이전 세대</option>
+      <option value="gemini-4-hydrogen">최신 세대</option>
+    </datalist>
+    <p class="muted small">무료 등급은 분당·하루 호출 수가 제한됩니다. 한도에 걸리면 잠시 기다렸다 이어 가므로 생성이 오래 걸리거나 일부만 만들어질 수 있습니다.
+      무료 등급에서 보낸 내용은 Google 제품 개선에 쓰입니다.</p>
+  </div>
+  <div data-for="anthropic" class="form">
+    <label>모델
+      <input name="anthropic_model" list="claude-models" value="{{ cfg.model if cfg.provider=='anthropic' else '' }}" placeholder="claude-haiku-5-5">
+    </label>
+    <datalist id="claude-models">
+      <option value="claude-haiku-5-5">빠르고 저렴</option>
+      <option value="claude-sonnet-5-5">균형</option>
+      <option value="claude-opus-5-5">고품질</option>
+    </datalist>
+  </div>
+  <div data-for="openai" class="form">
+    <label>모델 <input name="openai_model" value="{{ cfg.model if cfg.provider=='openai' else '' }}" placeholder="사용할 모델 이름"></label>
+    <label>API 주소 <small>(다른 호환 서비스를 쓸 때만 변경)</small>
+      <input name="base_url" value="{{ cfg.base_url if cfg.provider=='openai' else '' }}" placeholder="https://api.openai.com/v1"></label>
+  </div>
+  <div data-for="gemini anthropic openai" class="form">
+    <label>API 키
+      <input type="password" name="api_key" autocomplete="new-password" placeholder="{{ '저장된 키 ' ~ key_hint ~ ' (바꿀 때만 입력)' if key_hint else '발급받은 키 붙여넣기' }}"></label>
+    <p class="warn">키는 이 컴퓨터의 community.db에 암호화하지 않고 저장됩니다. 이 파일을 다른 사람에게 보내지 마세요. 사용 요금은 키 주인에게 청구됩니다.</p>
+  </div>
+  <p data-for="mock" class="muted">정해진 문장을 섞어 보여 주는 체험용입니다. 저장된 API 키가 있으면 지웁니다.</p>
+  <button class="btn" type="submit">저장하고 계속</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+function sync(){
+  const v = document.querySelector("input[name=provider]:checked")?.value;
+  document.querySelectorAll("[data-for]").forEach(e => { e.hidden = !e.dataset.for.split(" ").includes(v); });
+}
+document.querySelectorAll("input[name=provider]").forEach(r => r.addEventListener("change", sync));
+document.querySelector("form.form").addEventListener("submit", e => {
+  const b = e.target.querySelector("button"); b.disabled = true; b.textContent = "연결 확인 중…";
+});
+sync();
+</script>
+{% endblock %}

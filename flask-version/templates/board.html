@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import author %}
+{% block title %}{{ community.name }}{% endblock %}
+{% block content %}
+<section class="com-head">
+  <h1>{{ community.name or community.topic }} <span class="tag">{{ community.mood }}</span></h1>
+  <p class="muted">{{ community.intro }}</p>
+</section>
+<nav class="tabs">
+  <a href="{{ url_for('board_page', cid=community.id) }}" class="{{ 'on' if not bid }}">전체</a>
+  {% for b in boards %}<a href="{{ url_for('board_page', cid=community.id, board=b.id) }}" class="{{ 'on' if bid==b.id }}">{{ b.name }}</a>{% endfor %}
+  <a class="btn small" href="{{ url_for('write_page', cid=community.id) }}">글쓰기</a>
+</nav>
+<table class="list">
+  <thead><tr><th class="hide-m">게시판</th><th>제목</th><th class="hide-m">글쓴이</th><th>추천</th><th class="hide-m">조회</th></tr></thead>
+  <tbody>
+  {% for p in posts %}
+    <tr class="{{ 'notice' if p.board_kind=='notice' }}">
+      <td class="hide-m muted">{{ p.board_name }}</td>
+      <td><a href="{{ url_for('post_page', pid=p.id) }}">
+        {% if p.id in hot %}<span class="hot">인기</span>{% endif %}{{ p.title }}
+        {% if p.comment_count %}<span class="cnt">[{{ p.comment_count }}]</span>{% endif %}</a>
+        <div class="m-only muted small">{{ author(p.anon_ip, p.is_user) }} · {{ p.created_at|short_time }}</div>
+      </td>
+      <td class="hide-m">{{ author(p.anon_ip, p.is_user) }}</td>
+      <td>{{ p.likes }}</td><td class="hide-m">{{ p.views }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="pager">
+  {% for i in range(1, pages+1) %}<a class="{{ 'on' if i==page }}" href="{{ url_for('board_page', cid=community.id, board=bid, page=i) }}">{{ i }}</a>{% endfor %}
+</p>
+<p class="muted small">추천·조회 수는 분위기를 위한 가상 수치입니다.</p>
+{% endblock %}

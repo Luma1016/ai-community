@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>설정</h1>
+<section class="card wide">
+  <p>AI 연결: <b>{{ s.provider }}</b> / 모델 {{ s.model }} / API 키 {{ '설정됨' if s.key_set else '없음' }} · <a href="{{ url_for('ai_page') }}">변경</a></p>
+  <p>오늘 AI 호출 <b>{{ s.calls_today }}</b> / {{ s.daily_call_limit }}회 · 걸러 낸 글 {{ s.filtered_today }}건</p>
+</section>
+<form method="post" class="form">
+  <label>하루 호출 상한 <input type="number" name="daily_call_limit" min="1" value="{{ s.daily_call_limit }}"></label>
+  <label>커뮤니티 1개당 호출 상한 <input type="number" name="community_call_limit" min="1" value="{{ s.community_call_limit }}"></label>
+  <label>추가 금칙어 <small>(쉼표로 구분, 기본 목록은 banned_words.txt)</small>
+    <textarea name="banned_words_extra" rows="3">{{ s.banned_words_extra }}</textarea></label>
+  <button class="btn">저장</button>
+</form>
+<form method="post" action="{{ url_for('logout') }}"><button class="link">로그아웃</button></form>
+{% endblock %}

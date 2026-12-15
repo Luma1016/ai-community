@@ -1,0 +1,27 @@
+# 비밀 값 (API 키 등)
+.env
+.env.*
+!.env.example
+
+# Flask 버전의 DB: 화면에서 넣은 API 키가 암호화 없이 들어 있을 수 있다
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# 사이트 설정 화면에서 내보낸 백업 파일
+ai-community-*.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 편집기·OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

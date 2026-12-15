@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+{% if first %}
+<section class="notice">
+  <h2>AI가 만든 가상 커뮤니티입니다</h2>
+  <p>주제와 수위를 고르면 AI가 커뮤니티 이름, 게시판, 익명들의 글과 댓글을 만들어 줍니다.
+     <b>"AI" 표시</b>가 붙은 글과 댓글은 실제 사람이 쓴 것이 아니며, IP도 지어낸 것입니다. 직접 쓴 글은 AI 응답을 만들기 위해 외부 AI 서비스로 전달되니 개인정보는 입력하지 마세요.</p>
+  <form method="post" action="{{ url_for('notice_ok') }}"><button>알겠어요</button></form>
+</section>
+{% endif %}
+<div class="row-head">
+  <h1>내 커뮤니티</h1>
+  <a class="btn" href="{{ url_for('new_community') }}">+ 새로 만들기</a>
+</div>
+{% if not communities %}
+  <p class="empty">아직 만든 커뮤니티가 없습니다. 주제 하나로 시작해 보세요.</p>
+{% endif %}
+<ul class="cards">
+{% for c in communities %}
+  <li class="card">
+    <a href="{{ url_for('board_page', cid=c.id) if c.job_status in ('done','partial') else url_for('job_page', jid=c.job_id) }}">
+      <h3>{{ c.name or c.topic }}</h3>
+      <p class="muted">주제: {{ c.topic }} · {{ c.mood }}</p>
+      <p class="muted">글 {{ c.post_count }}개 · {{ c.created_at|short_time }}
+        {% if c.job_status not in ('done','partial') %}<span class="tag">{{ {'failed':'실패','rejected':'거절'}.get(c.job_status, '생성 중') }}</span>{% elif c.job_status=='partial' %}<span class="tag">일부만 생성됨</span>{% endif %}
+      </p>
+    </a>
+    <form method="post" action="{{ url_for('delete_community', cid=c.id) }}" onsubmit="return confirm('이 커뮤니티와 글·댓글을 모두 삭제할까요?')">
+      <button class="link danger">삭제</button>
+    </form>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

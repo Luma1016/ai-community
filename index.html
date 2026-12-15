@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="주제와 수위를 고르면 AI가 커뮤니티 이름·게시판·익명들의 글과 댓글을 만들어 주는 가상 커뮤니티">
+  <title>AI 가상 커뮤니티</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#/">AI 가상 커뮤니티</a>
+    <nav>
+      <a href="#/new">+ 새 커뮤니티</a>
+      <a href="#/ai">AI 연결</a>
+      <a href="#/settings">설정</a>
+    </nav>
+  </header>
+  <main class="wrap" id="app">
+    <noscript><div class="flash">이 사이트는 JavaScript를 켜야 사용할 수 있습니다.</div></noscript>
+  </main>
+  <footer class="foot">이 사이트의 글·댓글은 직접 쓴 글을 빼면 모두 AI가 만든 가상의 내용이며, 글쓴이 옆의 IP도 지어낸 것입니다.</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/llm.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>새 커뮤니티 만들기</h1>
+<p class="card wide ai-now">AI 연결: <b>{{ {'mock':'예시 모드','anthropic':'Claude','gemini':'Gemini','openai':'OpenAI·호환 API'}.get(ai.provider, ai.provider) }}</b>
+  {% if ai.model and ai.provider != 'mock' %}<span class="muted">{{ ai.model }}</span>{% endif %}
+  <a href="{{ url_for('ai_page') }}">변경</a></p>
+<form method="post" class="form">
+  <label>주제 <small>(최대 30자)</small>
+    <input name="topic" maxlength="30" value="{{ topic }}" placeholder="예: 편의점 신상 리뷰" required autofocus>
+  </label>
+  <fieldset>
+    <legend>수위</legend>
+    <div class="spices">
+    {% for m, desc in moods.items() %}
+      <label class="spice s{{ loop.index }}"><input type="radio" name="mood" value="{{ m }}" {% if m==mood %}checked{% endif %}>
+        <b>{{ m }}</b><span>{{ desc }}</span></label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <button class="btn" type="submit">만들기</button>
+  <p class="muted">게시판 3개와 공지, 게시글 20개, 댓글을 만듭니다. 글쓴이는 모두 익명입니다. 1~3분 정도 걸립니다.</p>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% macro author(ip, is_user=False) -%}
+  {%- if is_user -%}<span class="nick me">ㅇㅇ(나)</span>
+  {%- elif ip -%}<span class="nick">ㅇㅇ</span><span class="ip">({{ ip }})</span> <span class="ai" title="AI가 쓴 글">AI</span>
+  {%- else -%}<span class="nick sys">운영 안내</span>{%- endif -%}
+{%- endmacro %}

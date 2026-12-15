@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>「{{ community.topic }}」 커뮤니티를 만드는 중</h1>
+<ol class="steps" id="steps">
+  <li data-s="info">커뮤니티 정보</li><li data-s="posts">게시글</li><li data-s="comments">댓글</li>
+</ol>
+<p id="detail" class="muted">{{ job.step_detail or '준비 중' }}</p>
+<p id="error" class="flash" hidden></p>
+<p><a id="go" class="btn" href="{{ url_for('board_page', cid=community.id) }}" hidden>커뮤니티로 가기</a></p>
+<p class="muted">생성된 글 <b id="posts">{{ job.posts }}</b>개 · AI 호출 <b id="calls">{{ job.call_count }}</b>회</p>
+{% endblock %}
+{% block scripts %}
+<script>
+const order = ["waiting","info","posts","comments","done"];
+async function poll(){
+  const r = await fetch("{{ url_for('api_job', jid=job.id) }}"); const j = await r.json();
+  const idx = order.indexOf(j.status);
+  document.querySelectorAll("#steps li").forEach(li=>{
+    const i = order.indexOf(li.dataset.s);
+    li.className = (j.status==="done"||j.status==="partial"||i<idx) ? "ok" : (i===idx ? "now" : "");
+  });
+  document.getElementById("detail").textContent = j.step_detail || "";
+  document.getElementById("posts").textContent = j.posts;
+  document.getElementById("calls").textContent = j.call_count;
+  if (["done","partial"].includes(j.status)) {
+    document.getElementById("go").hidden = false;
+    if (j.status==="partial") { const e=document.getElementById("error"); e.hidden=false; e.textContent="일부만 생성됨: "+(j.error||""); }
+    else location.href = document.getElementById("go").href;
+    return;
+  }
+  if (["failed","rejected"].includes(j.status)) { const e=document.getElementById("error"); e.hidden=false; e.textContent=j.error||"생성에 실패했습니다."; return; }
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+{% endblock %}

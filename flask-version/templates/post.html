@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import author %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('board_page', cid=community.id) }}">← {{ community.name }}</a> · {{ post.board_name }}</p>
+<article class="post">
+  <h1>{{ post.title }}</h1>
+  <p class="muted">{{ author(post.anon_ip, post.is_user) }} · {{ post.created_at|short_time }} · 조회 {{ post.views }} · 추천 {{ post.likes }}</p>
+  <div class="body">{{ post.body }}</div>
+</article>
+<h2>댓글 <span id="ccount">{{ comments|length }}</span></h2>
+<ul class="comments" id="comments">
+{% for c in comments %}
+  <li class="{{ 'reply' if c.parent_id }}">{{ author(c.anon_ip) }} <span class="muted small">{{ c.created_at|short_time }}</span><div>{{ c.body }}</div></li>
+{% endfor %}
+</ul>
+{% if post.status == 'pending_reaction' %}<p id="waiting" class="muted">익명들이 댓글을 쓰는 중…</p>{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if post.status == 'pending_reaction' %}
+<script>
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+async function poll(){
+  const r = await fetch("{{ url_for('api_post', pid=post.id) }}"); const j = await r.json();
+  const ul = document.getElementById("comments");
+  ul.innerHTML = j.comments.map(c=>`<li class="${c.parent_id?'reply':''}"><span class="nick">ㅇㅇ</span><span class="ip">(${esc(c.anon_ip||'')})</span> <span class="ai">AI</span> <div>${esc(c.body)}</div></li>`).join("");
+  document.getElementById("ccount").textContent = j.comments.length;
+  if (j.post.status === "pending_reaction") setTimeout(poll, 3000);
+  else document.getElementById("waiting").remove();
+}
+setTimeout(poll, 1500);
+</script>
+{% endif %}
+{% endblock %}
